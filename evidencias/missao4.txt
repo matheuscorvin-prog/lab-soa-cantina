@@ -1,0 +1,65 @@
+Missão 4 - Avisos (portas 8083 e 8084) e evento cantina.pedido.confirmado
+=========================================================================
+
+$ curl -i -X POST http://localhost:8082/pedidos -H "Content-Type: application/json" --data "@pedido.json"
+HTTP/1.0 201 Created
+Server: Pedidos/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:33 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 131
+Location: /pedidos/2
+
+{"id": 2, "itens": [{"itemId": 1, "quantidade": 2}, {"itemId": 3, "quantidade": 1}], "totalCentavos": 2500, "status": "confirmado"}
+
+# Saída do Avisos (avisos-1):
+
+[avisos-1] no ar
+[avisos-1] Pedido 2 confirmado, total R$ 25,00
+
+$ curl -i -X POST http://localhost:8082/pedidos ...   (Avisos derrubado)
+HTTP/1.0 201 Created
+Server: Pedidos/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:33 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 131
+Location: /pedidos/3
+
+{"id": 3, "itens": [{"itemId": 1, "quantidade": 2}, {"itemId": 3, "quantidade": 1}], "totalCentavos": 2500, "status": "confirmado"}
+
+# Saída do Pedidos (a falha de entrega só aparece no log, o pedido seguiu normalmente):
+
+[pedidos:8082] no ar, Cardápio em http://localhost:8081, assinantes: ['http://localhost:8083/eventos']
+[pedidos:8082] 127.0.0.1 "POST /pedidos HTTP/1.1" 201 -
+[pedidos] evento entregue a http://localhost:8083/eventos
+[pedidos:8082] 127.0.0.1 "POST /pedidos HTTP/1.1" 201 -
+[pedidos] não consegui entregar o evento a http://localhost:8083/eventos: <urlopen error [Errno 111] Connection refused>
+
+# Segundo consumidor: só mudou a variável ASSINANTES=http://localhost:8083/eventos,http://localhost:8084/eventos
+
+$ curl -i -X POST http://localhost:8082/pedidos ...   (dois consumidores)
+HTTP/1.0 201 Created
+Server: Pedidos/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:33 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 131
+Location: /pedidos/4
+
+{"id": 4, "itens": [{"itemId": 1, "quantidade": 2}, {"itemId": 3, "quantidade": 1}], "totalCentavos": 2500, "status": "confirmado"}
+
+# Saída do Avisos 1 (depois de religado):
+
+[avisos-1] no ar
+[avisos-1] Pedido 4 confirmado, total R$ 25,00
+
+# Saída do Avisos 2:
+
+[avisos-2] no ar
+[avisos-2] Pedido 4 confirmado, total R$ 25,00
+
+# Evento de exemplo (contratos/pedido-confirmado.json) entregue duas vezes ao Avisos 2: um único aviso foi registrado.
+
+[avisos-2] no ar
+[avisos-2] Pedido 4 confirmado, total R$ 25,00
+[avisos-2] Pedido 1 confirmado, total R$ 25,00
+[avisos-2] evento b7e2c1a0-0001 repetido, já tratado
+

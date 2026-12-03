@@ -1,0 +1,55 @@
+Missão 3 - Pedidos (porta 8082, Cardápio em http://localhost:8081)
+==================================================================
+
+$ curl -i -X POST http://localhost:8082/pedidos -H "Content-Type: application/json" --data "@pedido.json"
+HTTP/1.0 201 Created
+Server: Pedidos/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 131
+Location: /pedidos/1
+
+{"id": 1, "itens": [{"itemId": 1, "quantidade": 2}, {"itemId": 3, "quantidade": 1}], "totalCentavos": 2500, "status": "confirmado"}
+
+$ curl -i http://localhost:8082/pedidos/1
+HTTP/1.0 200 OK
+Server: Pedidos/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 131
+
+{"id": 1, "itens": [{"itemId": 1, "quantidade": 2}, {"itemId": 3, "quantidade": 1}], "totalCentavos": 2500, "status": "confirmado"}
+
+$ curl -i -X POST http://localhost:8082/pedidos -H "Content-Type: application/json" --data "@pedido-indisponivel.json"   (item 4, indisponível)
+HTTP/1.0 422 Unprocessable Content
+Server: Pedidos/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 59
+
+{"erro": "O item 4 (Bolo de cenoura) está indisponível."}
+
+$ curl -i -X POST http://localhost:8082/pedidos -H "Content-Type: application/json" --data "@pedido.json"   (Cardápio derrubado)
+HTTP/1.0 503 Service Unavailable
+Server: Pedidos/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 100
+
+{"erro": "O Cardápio está indisponível ou não respondeu a tempo. Tente novamente em instantes."}
+
+# Tempo de resposta com o Cardápio fora do ar: 0.00 s
+
+$ curl -i -X POST http://localhost:8092/pedidos ...   (CARDAPIO_URL apontando para um servidor que aceita a conexão e nunca responde)
+HTTP/1.0 503 Service Unavailable
+Server: Pedidos/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:32 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 100
+
+{"erro": "O Cardápio está indisponível ou não respondeu a tempo. Tente novamente em instantes."}
+
+# Tempo de resposta com o Cardápio travado: 2.03 s
+
+# A 'prova de fogo' (CARDAPIO_URL apontando para o Cardápio de OUTRO grupo) não faz parte deste arquivo: é feita com um colega e registrada no README.
+

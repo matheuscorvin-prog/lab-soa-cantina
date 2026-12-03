@@ -1,0 +1,17 @@
+flowchart LR
+    cliente([Cliente])
+    ped[Pedidos<br/>porta 8082]
+    car[Cardápio<br/>instâncias 8081 e 8091]
+    dbp[(pedidos.db<br/>só do Pedidos)]
+    dbc[(itens em memória<br/>só do Cardápio)]
+    canal{{Canal de eventos<br/>POST /eventos · ASSINANTES}}
+    av1[Avisos 1<br/>porta 8083]
+    av2[Avisos 2<br/>porta 8084]
+
+    cliente -- "pedidos.yaml" --> ped
+    ped -- "cardapio.yaml" --> car
+    ped --- dbp
+    car --- dbc
+    ped -. "pedido-confirmado.json" .-> canal
+    canal -. "pedido-confirmado.json" .-> av1
+    canal -. "pedido-confirmado.json" .-> av2

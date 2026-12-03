@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor C as Cliente
+    participant P as Pedidos
+    participant K as Cardápio
+    participant A as Avisos
+
+    C->>P: POST /pedidos (pedidos.yaml)
+    P->>K: GET /itens/{id} (cardapio.yaml), tempo limite 2 s
+    alt o Cardápio responde e o item está disponível
+        K-->>P: 200 item
+        Note over P: calcula o total e grava em pedidos.db
+        P-->>C: 201 pedido confirmado
+        P--)A: evento cantina.pedido.confirmado (pedido-confirmado.json)
+        Note over A: registra "Pedido N confirmado, total R$ X"
+    else item inexistente, indisponível ou Cardápio sem resposta
+        P-->>C: 422 (item inválido) ou 503 (Cardápio fora). Nenhum pedido é criado
+    end

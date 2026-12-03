@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+<defs>
+<marker id="sync" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker>
+<marker id="evt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9480f"/></marker>
+<marker id="dado" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+</defs>
+<rect width="960" height="640" fill="white"/>
+<text x="480" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#111">Cantina: visão de sequência de um pedido</text>
+<rect x="50" y="50" width="120" height="36" rx="6" fill="#f4f6fa" stroke="#222" stroke-width="1.6"/>
+<text x="110.0" y="72.5" text-anchor="middle" font-weight="600" fill="#111">Cliente</text>
+<line x1="110" y1="86" x2="110" y2="612" stroke="#999" stroke-width="1.2" stroke-dasharray="3 4"/>
+<rect x="300" y="50" width="120" height="36" rx="6" fill="#f4f6fa" stroke="#222" stroke-width="1.6"/>
+<text x="360.0" y="72.5" text-anchor="middle" font-weight="600" fill="#111">Pedidos</text>
+<line x1="360" y1="86" x2="360" y2="612" stroke="#999" stroke-width="1.2" stroke-dasharray="3 4"/>
+<rect x="550" y="50" width="120" height="36" rx="6" fill="#f4f6fa" stroke="#222" stroke-width="1.6"/>
+<text x="610.0" y="72.5" text-anchor="middle" font-weight="600" fill="#111">Cardápio</text>
+<line x1="610" y1="86" x2="610" y2="612" stroke="#999" stroke-width="1.2" stroke-dasharray="3 4"/>
+<rect x="790" y="50" width="120" height="36" rx="6" fill="#f4f6fa" stroke="#222" stroke-width="1.6"/>
+<text x="850.0" y="72.5" text-anchor="middle" font-weight="600" fill="#111">Avisos</text>
+<line x1="850" y1="86" x2="850" y2="612" stroke="#999" stroke-width="1.2" stroke-dasharray="3 4"/>
+<line x1="110" y1="125" x2="360" y2="125" stroke="#1f5fbf" stroke-width="2" marker-end="url(#sync)"/>
+<text x="235.0" y="118" text-anchor="middle" font-size="12" font-style="italic" fill="#1f5fbf">POST /pedidos (pedidos.yaml)</text>
+<line x1="360" y1="165" x2="610" y2="165" stroke="#1f5fbf" stroke-width="2" marker-end="url(#sync)"/>
+<text x="485.0" y="158" text-anchor="middle" font-size="12" font-style="italic" fill="#1f5fbf">GET /itens/{id} (cardapio.yaml)  · tempo limite 2 s</text>
+<rect x="40" y="190" width="880" height="230" fill="none" stroke="#888" stroke-width="1.3"/>
+<rect x="40" y="190" width="40" height="20" fill="#e6e9f0" stroke="#888"/><text x="60" y="205" text-anchor="middle" font-size="12" font-weight="700">alt</text>
+<text x="92" y="205" font-size="12" font-style="italic" fill="#333">[o Cardápio responde e o item existe e está disponível]</text>
+<line x1="610" y1="240" x2="360" y2="240" stroke="#1f5fbf" stroke-width="2" marker-end="url(#sync)"/>
+<text x="485.0" y="233" text-anchor="middle" font-size="12" font-style="italic" fill="#1f5fbf">200 item (nome, preço, disponibilidade)</text>
+<text x="370" y="272" font-size="12" fill="#333">calcula o total e grava em pedidos.db</text>
+<line x1="360" y1="305" x2="110" y2="305" stroke="#1f5fbf" stroke-width="2" marker-end="url(#sync)"/>
+<text x="235.0" y="298" text-anchor="middle" font-size="12" font-style="italic" fill="#1f5fbf">201 pedido confirmado</text>
+<line x1="360" y1="350" x2="850" y2="350" stroke="#d9480f" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#evt)"/>
+<text x="605.0" y="343" text-anchor="middle" font-size="12" font-style="italic" fill="#d9480f">evento cantina.pedido.confirmado (pedido-confirmado.json)</text>
+<text x="840" y="385" text-anchor="end" font-size="12" fill="#333">registra "Pedido N confirmado, total R$ X"</text>
+<text x="370" y="408" font-size="11.5" font-style="italic" fill="#d9480f">se o Avisos estiver fora do ar, a falha só vai para o log: o 201 já foi devolvido</text>
+<line x1="40" y1="420" x2="920" y2="420" stroke="#888" stroke-dasharray="6 4"/>
+<text x="92" y="441" font-size="12" font-style="italic" fill="#333">[item inexistente ou indisponível / Cardápio sem resposta em 2 s]</text>
+<rect x="40" y="420" width="880" height="110" fill="none" stroke="#888" stroke-width="1.3"/>
+<line x1="610" y1="475" x2="360" y2="475" stroke="#1f5fbf" stroke-width="2" marker-end="url(#sync)"/>
+<text x="485.0" y="468" text-anchor="middle" font-size="12" font-style="italic" fill="#1f5fbf">404 ou sem resposta (tempo esgotado)</text>
+<line x1="360" y1="515" x2="110" y2="515" stroke="#1f5fbf" stroke-width="2" marker-end="url(#sync)"/>
+<text x="235.0" y="508" text-anchor="middle" font-size="12" font-style="italic" fill="#1f5fbf">422 (item inválido) ou 503 (Cardápio fora)</text>
+<text x="480" y="552" text-anchor="middle" font-size="12" font-style="italic" fill="#333">nos dois casos, nenhum pedido é criado</text>
+<text x="480" y="580" text-anchor="middle" font-size="12" fill="#555">Traço contínuo = chamada síncrona · traço tracejado = evento · cada seta leva o nome do contrato</text>
+</svg>

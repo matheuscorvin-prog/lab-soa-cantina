@@ -1,0 +1,48 @@
+Missão 2 - Cardápio (instâncias nas portas 8081 e 8091)
+=======================================================
+
+$ curl -i http://localhost:8081/itens
+HTTP/1.0 200 OK
+Server: Cardapio/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 312
+
+[{"id": 1, "nome": "Coxinha", "precoCentavos": 800, "disponivel": true}, {"id": 2, "nome": "Pão de queijo", "precoCentavos": 600, "disponivel": true}, {"id": 3, "nome": "Suco de laranja", "precoCentavos": 900, "disponivel": true}, {"id": 4, "nome": "Bolo de cenoura", "precoCentavos": 750, "disponivel": false}]
+
+$ curl -i http://localhost:8081/itens/1
+HTTP/1.0 200 OK
+Server: Cardapio/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 70
+
+{"id": 1, "nome": "Coxinha", "precoCentavos": 800, "disponivel": true}
+
+$ curl -i http://localhost:8081/itens/99
+HTTP/1.0 404 Not Found
+Server: Cardapio/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 32
+
+{"erro": "Item 99 não existe."}
+
+$ curl -i http://localhost:8091/itens/1
+HTTP/1.0 200 OK
+Server: Cardapio/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 70
+
+{"id": 1, "nome": "Coxinha", "precoCentavos": 800, "disponivel": true}
+
+$ curl -i http://localhost:8081/saude
+HTTP/1.0 200 OK
+Server: Cardapio/1.0 Python/3.14.2
+Date: Thu, 03 Dec 2026 23:14:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 16
+
+{"status": "ok"}
+

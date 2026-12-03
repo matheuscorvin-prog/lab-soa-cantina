@@ -1,0 +1,129 @@
+openapi: 3.0.3
+info:
+  title: Pedidos
+  version: 1.0.0
+  description: >
+    Registra pedidos da cantina. Para confirmar um pedido, consulta o serviço
+    Cardápio (contrato cardapio.yaml) e publica o evento cantina.pedido.confirmado
+    (contrato pedido-confirmado.json).
+paths:
+  /pedidos:
+    post:
+      summary: Cria um pedido
+      description: >
+        Confirma que cada item existe e está disponível no Cardápio, calcula o total
+        com o preço informado por ele e registra o pedido como confirmado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoRequest'
+            example:
+              itens:
+                - itemId: 1
+                  quantidade: 2
+                - itemId: 3
+                  quantidade: 1
+      responses:
+        '201':
+          description: Pedido confirmado
+          headers:
+            Location:
+              description: Endereço do pedido criado
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        '400':
+          description: Corpo inválido (itens ausentes, vazios ou com quantidade menor que 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          description: Item inexistente ou indisponível no Cardápio. Nenhum pedido é criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '503':
+          description: O Cardápio não respondeu em até 2 segundos. Nenhum pedido é criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+  /pedidos/{id}:
+    get:
+      summary: Consulta um pedido
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Pedido encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        '404':
+          description: Pedido não existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+  /saude:
+    get:
+      summary: Verificação de saúde
+      responses:
+        '200':
+          description: Serviço no ar
+components:
+  schemas:
+    ItemPedido:
+      type: object
+      required: [itemId, quantidade]
+      properties:
+        itemId:
+          type: integer
+          description: Identificador do item no Cardápio
+        quantidade:
+          type: integer
+          minimum: 1
+    PedidoRequest:
+      type: object
+      required: [itens]
+      properties:
+        itens:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ItemPedido'
+    Pedido:
+      type: object
+      required: [id, itens, totalCentavos, status]
+      properties:
+        id:
+          type: integer
+        itens:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemPedido'
+        totalCentavos:
+          type: integer
+          description: Total em centavos (2500 = R$ 25,00)
+        status:
+          type: string
+          enum: [confirmado]
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro:
+          type: string
+          description: Mensagem legível sobre o que aconteceu

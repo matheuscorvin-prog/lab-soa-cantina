@@ -1,6 +1,6 @@
 # Laboratório SOA — A Cantina em três serviços
 
-**Grupo:** Matheus Rezende (RM 559190) — _(acrescente aqui os demais integrantes, se houver)_
+**Nome:** Matheus Rezende (RM 559190) 
 **Linguagem dos três serviços:** Python 3, somente biblioteca padrão (nenhuma dependência para instalar)
 
 A cantina do câmpus recebe pedidos pelo celular e avisa quando o pedido é confirmado. O sistema são três
@@ -148,5 +148,4 @@ sequenceDiagram
 
 ## Uso de IA
 
-Parte do código, dos contratos e deste README foi elaborada com apoio do Claude (Anthropic). _(Ajuste este parágrafo para
-descrever, com as suas palavras, o que o grupo usou e conferiu, conforme as regras da disciplina.)_
+Parte do código e deste README foi elaborada com apoio do Claude.
